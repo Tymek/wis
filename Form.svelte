@@ -203,6 +203,7 @@
   td,
   th {
     padding: 0.2rem 0.5rem;
+    vertical-align: middle;
   }
 
   tbody th {
@@ -230,9 +231,12 @@
   }
 
   .multiplier {
-    display: block;
     width: 4.5rem;
-    margin-top: -3rem;
+  }
+
+  .multiplierColumn,
+  .exchangedValue {
+    text-align: center;
   }
 
   .total,
@@ -241,7 +245,6 @@
   }
 
   .exchangedValue {
-    text-align: right;
     font-variant-numeric: tabular-nums;
   }
 
@@ -290,10 +293,10 @@
           <th aria-label="Active amount"></th>
           <th scope="col">Amount</th>
           <th scope="col">Description</th>
-          <th scope="col">Multiplier</th>
+          <th scope="col" class="multiplierColumn">Multiplier</th>
           <th aria-label="Schedule total"></th>
           {#if showCurrencyConversion}
-            <th scope="col">Converted ({quoteCurrency})</th>
+            <th scope="col" class="exchangedValue">Converted ({quoteCurrency})</th>
           {/if}
         </tr>
       </thead>
@@ -318,7 +321,7 @@
               />
             </td>
             <th scope="row">{names[index]}</th>
-            <td>
+            <td class="multiplierColumn">
               {#if index > 0}
                 <input
                   class="multiplier"

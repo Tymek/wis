@@ -1,66 +1,36 @@
-# Wage ⇌ Income ⇌ Salary Calculator
+# Wage & salary calculator
 
-This is a project template for [Svelte](https://svelte.technology) apps. It lives at https://github.com/sveltejs/template.
+Compare hourly, daily, weekly, monthly and yearly pay using your own work
+schedule. Currency conversion uses the latest published Frankfurter reference
+rate for the selected pair. You can also enter a rate manually.
 
-To create a new project based on this template using [degit](https://github.com/Rich-Harris/degit):
+## Run locally
 
-```bash
-npm install -g degit # you only need to do this once
+Use Node.js 20.19+, 22.12+, or 24 and later.
 
-degit sveltejs/template svelte-app
-cd svelte-app
-```
-
-*Note that you will need to have [Node.js](https://nodejs.org) installed.*
-
-
-## Get started
-
-Install the dependencies...
-
-```bash
-cd svelte-app
-npm install
-```
-
-...then start [Rollup](https://rollupjs.org):
-
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
-Navigate to [localhost:5000](http://localhost:5000). You should see your app running. Edit a component file in `src`, save it, and reload the page to see your changes.
+Open [localhost:5000](http://localhost:5000).
 
+## Share calculator settings
 
-## Deploying to the web
+Copy the URL from the address bar to share the selected pay period, amount,
+multipliers, currency settings, and theme. For example:
 
-### With [now](https://zeit.co/now)
-
-Install `now` if you haven't already:
-
-```bash
-npm install -g now
+```text
+http://localhost:5000/?period=m&amount=3200&multipliers=8,5,4,12&convert=1&from=USD&to=EUR&manual=1&rate=0.92&theme=dark
 ```
 
-Then, from within your project folder:
+Periods are `h`, `d`, `w`, `m`, and `y`. Multipliers follow the order in Work
+schedule. Leave an entry empty to clear its field. Use `convert=0` to hide
+currency conversion or `manual=0` to use the latest published rate. The available
+themes are `system`, `light`, and `dark`. Currency codes in a link take precedence
+over the pair saved in the browser. The default pair is USD to EUR.
 
-```bash
-now
-```
+## Deploy
 
-As an alternative, use the [Now desktop client](https://zeit.co/download) and simply drag the unzipped project folder to the taskbar icon.
-
-### With [surge](https://surge.sh/)
-
-Install `surge` if you haven't already:
-
-```bash
-npm install -g surge
-```
-
-Then, from within your project folder:
-
-```bash
-npm run build
-surge public
-```
+Run `npm run build` and serve the generated `dist/` directory on a static host.
+To check the production build locally, run `npm start`.

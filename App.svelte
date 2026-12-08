@@ -1,64 +1,130 @@
 <script>
-  import Button from "./Button.svelte";
   import Form from "./Form.svelte";
-  import "purecss";
+  import { replaceQuery } from "./url-state";
+
+  const themes = ["system", "light", "dark"];
+  const requestedTheme = new URLSearchParams(window.location.search).get("theme");
+  let theme = themes.includes(requestedTheme) ? requestedTheme : "system";
+
+  $: {
+    document.documentElement.dataset.theme = theme;
+    replaceQuery({ theme });
+  }
 </script>
 
 <style>
-  :root {
-    --primary: #253854;
-    --foreground: #333;
-    --background: #f8f8f8;
+  :global(html) {
+    color-scheme: light dark;
+    --page: light-dark(#edf2f6, #0d1420);
+    --surface: light-dark(#ffffff, #172131);
+    --field: light-dark(#f6f8fb, #202c3e);
+    --line: light-dark(#d5dfe8, #35455b);
+    --text: light-dark(#162635, #eaf0f8);
+    --muted: light-dark(#526577, #a9b8cb);
+    --accent: light-dark(#006a62, #76e2cc);
+    --active: light-dark(#eaf6f3, #19363b);
+    --shadow: light-dark(#1c3c4b0d, #00000028);
+    font-family: system-ui, sans-serif;
+  }
+
+  :global(html[data-theme="light"]) {
+    color-scheme: light;
+  }
+
+  :global(html[data-theme="dark"]) {
+    color-scheme: dark;
   }
 
   :global(body) {
-    background: #efefef;
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+  }
+
+  :global(*) {
+    box-sizing: border-box;
+  }
+
+  :global(button),
+  :global(input),
+  :global(select) {
+    font: inherit;
+  }
+
+  :global(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 
   main {
-    font-family: sans-serif;
-    text-align: center;
-    color: var(--foreground);
-    background: white;
-    padding: 1rem;
-    box-shadow: 0px 5px 9px -4px rgba(0, 0, 0, 0.67);
-    border: 1px solid white;
-    background: var(--background);
-    border-radius: 3px;
+    width: min(100% - 2rem, 67rem);
+    margin: clamp(1.75rem, 6vw, 5rem) auto 1.75rem;
+  }
+
+  header {
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
   }
 
   h1 {
-    color: var(--primary);
+    margin: 0;
+    font-size: clamp(1.85rem, 4vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
   }
 
-  p {
-    margin-top: -1em;
-    opacity: 0.5;
+  header p {
+    margin: 0.6rem 0 0;
+    color: var(--muted);
   }
 
   footer {
-    margin-bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: 0.875rem;
   }
 
   footer a {
-    color: #b43c3c;
+    color: inherit;
+    text-underline-offset: 0.16em;
   }
 
-  .github {
-    width: 1em;
-    height: 1em;
-    vertical-align: -0.15em;
+  .theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .theme select {
+    border: 1px solid var(--line);
+    border-radius: 0.45rem;
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35rem 0.45rem;
   }
 </style>
 
 <main>
-  <h1>Wage ⇌ Income ⇌ Salary Calculator</h1>
-  <p>For rough estimations &ndash; expect floating-point errors</p>
-  <footer>
-    <a href="https://github.com/Tymek/wis">
-      <img src="/github.svg" alt="GitHub" class="github" />
-      github.com/Tymek/wis
-    </a>
-  </footer>
+  <header>
+    <h1>Wage &amp; salary calculator</h1>
+    <p>Compare pay across time periods and currencies.</p>
+  </header>
+
   <Form />
+
+  <footer>
+    <a href="https://github.com/Tymek/wis">GitHub</a>
+    <label class="theme">
+      Theme
+      <select bind:value={theme}>
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+  </footer>
 </main>

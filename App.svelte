@@ -15,16 +15,15 @@
 <style>
   :global(html) {
     color-scheme: light dark;
-    --page: light-dark(#edf2f6, #0d1420);
-    --surface: light-dark(#ffffff, #172131);
-    --field: light-dark(#f6f8fb, #202c3e);
-    --line: light-dark(#d5dfe8, #35455b);
-    --text: light-dark(#162635, #eaf0f8);
-    --muted: light-dark(#526577, #a9b8cb);
-    --accent: light-dark(#006a62, #76e2cc);
-    --active: light-dark(#eaf6f3, #19363b);
-    --shadow: light-dark(#1c3c4b0d, #00000028);
-    font-family: system-ui, sans-serif;
+    --page: light-dark(#efefef, #151921);
+    --surface: light-dark(#f8f8f8, #202630);
+    --field: light-dark(#fff, #191f29);
+    --line: light-dark(#c1c5cb, #4a5668);
+    --text: light-dark(#333, #e1e6ed);
+    --muted: light-dark(#626974, #a4afbf);
+    --primary: light-dark(#253854, #d8e6ff);
+    --link: light-dark(#a03737, #ffa3a3);
+    font-family: sans-serif;
   }
 
   :global(html[data-theme="light"]) {
@@ -37,8 +36,17 @@
 
   :global(body) {
     margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 0.75rem;
     background: var(--page);
     color: var(--text);
+  }
+
+  :global(#app) {
+    min-width: 0;
+    max-width: 100%;
   }
 
   :global(*) {
@@ -52,57 +60,57 @@
   }
 
   :global(:focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
 
   main {
-    width: min(100% - 2rem, 67rem);
-    margin: clamp(1.75rem, 6vw, 5rem) auto 1.75rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.35rem;
+    background: var(--surface);
+    box-shadow: 0 0.25rem 0.75rem #0002;
+    text-align: center;
   }
 
   header {
-    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+    margin-bottom: 1.5rem;
   }
 
   h1 {
-    margin: 0;
-    font-size: clamp(1.85rem, 4vw, 3rem);
-    line-height: 1.12;
-    letter-spacing: -0.035em;
+    margin: 0.55rem 0 0;
+    color: var(--primary);
+    font-size: clamp(1.5rem, 4vw, 2rem);
   }
 
   header p {
-    margin: 0.6rem 0 0;
+    margin: 0.4rem 0 0.9rem;
     color: var(--muted);
   }
 
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem 1rem;
-    margin-top: 1.25rem;
-    color: var(--muted);
-    font-size: 0.875rem;
+  header a {
+    color: var(--link);
+    text-underline-offset: 0.15em;
   }
 
-  footer a {
-    color: inherit;
-    text-underline-offset: 0.16em;
+  header img {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.15em;
   }
 
   .theme {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
+    color: var(--muted);
+    font-size: 0.875rem;
   }
 
   .theme select {
     border: 1px solid var(--line);
-    border-radius: 0.45rem;
-    background: var(--surface);
+    border-radius: 0.25rem;
+    background: var(--field);
     color: var(--text);
     padding: 0.35rem 0.45rem;
   }
@@ -110,14 +118,17 @@
 
 <main>
   <header>
-    <h1>Wage &amp; salary calculator</h1>
-    <p>Compare pay across time periods and currencies.</p>
+    <h1>Wage ⇌ Income ⇌ Salary Calculator</h1>
+    <p>For rough estimations &ndash; expect floating-point errors</p>
+    <a href="https://github.com/Tymek/wis">
+      <img src="./github.svg" alt="" />
+      github.com/Tymek/wis
+    </a>
   </header>
 
   <Form />
 
   <footer>
-    <a href="https://github.com/Tymek/wis">GitHub</a>
     <label class="theme">
       Theme
       <select bind:value={theme}>

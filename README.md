@@ -24,8 +24,8 @@ multipliers, currency settings, and theme. For example:
 http://localhost:5000/?period=m&amount=3200&multipliers=8,5,4,12&convert=1&from=USD&to=EUR&manual=1&rate=0.92&theme=dark
 ```
 
-Periods are `h`, `d`, `w`, `m`, and `y`. Multipliers follow the order in Work
-schedule. Leave an entry empty to clear its field. Use `convert=0` to hide
+Periods are `h`, `d`, `w`, `m`, and `y`. Multipliers follow the order of the
+Multiplier column. Leave an entry empty to clear its field. Use `convert=0` to hide
 currency conversion or `manual=0` to use the latest published rate. The available
 themes are `system`, `light`, and `dark`. Currency codes in a link take precedence
 over the pair saved in the browser. The default pair is USD to EUR.

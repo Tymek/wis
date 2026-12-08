@@ -4,7 +4,7 @@
 
   const ids = ["h", "d", "w", "m", "y"];
 
-  const names = ["Hourly", "Daily", "Weekly", "Monthly", "Yearly"];
+  const names = ["hourly wage", "daily income", "weekly salary", "monthly salary", "income per year"];
   const scheduleLabels = ["Hours per day", "Days per week", "Weeks per month", "Months per year"];
 
   const currencies = [
@@ -188,370 +188,125 @@
     locked = id;
     value = Number.isFinite(amount) ? amount : undefined;
   }
-
-  function swapCurrencies() {
-    [baseCurrency, quoteCurrency] = [quoteCurrency, baseCurrency];
-  }
 </script>
 
 <style>
-  form {
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.8fr);
-    grid-template-areas:
-      "conversion amounts"
-      "schedule amounts";
-    align-items: start;
-    gap: 1rem;
-  }
-
-  .panel {
-    min-width: 0;
-    padding: clamp(0.9rem, 2.2vw, 1.45rem);
-    border: 1px solid var(--line);
-    border-radius: 0.9rem;
-    background: var(--surface);
-    box-shadow: 0 0.3rem 1rem var(--shadow);
-  }
-
-  .conversion { grid-area: conversion; }
   .amounts {
-    grid-area: amounts;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-  }
-  .schedule { grid-area: schedule; }
-
-  h2 {
-    margin: 0;
-    font-size: 1.125rem;
-    letter-spacing: -0.015em;
+    overflow-x: auto;
   }
 
-  .description {
-    margin: 0.35rem 0 1.2rem;
-    color: var(--muted);
-    font-size: 0.875rem;
+  table {
+    margin: 0 auto;
+    text-align: left;
   }
 
-  .conversionHeader,
-  .scheduleRow {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.6rem;
+  td,
+  th {
+    padding: 0.2rem 0.5rem;
   }
 
-  .conversionHeader input,
-  .manual input {
-    width: 1.05rem;
-    height: 1.05rem;
-    accent-color: var(--accent);
+  tbody th {
+    font-weight: normal;
   }
 
-  .pair {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: end;
-    gap: 0.45rem;
-    margin: 1rem 0 0.8rem;
-  }
-
-  .pair label,
-  .manualInput {
-    display: grid;
-    gap: 0.3rem;
-    color: var(--muted);
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-
+  input[type="number"],
   select,
-  button,
-  input[type="number"] {
-    min-width: 0;
-    max-width: 100%;
+  button {
     border: 1px solid var(--line);
-    border-radius: 0.5rem;
+    border-radius: 0.25rem;
     background: var(--field);
     color: var(--text);
   }
 
-  select,
-  button {
-    cursor: pointer;
+  input[type="number"] {
+    height: 2rem;
+    padding: 0.25rem 0.45rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .amountInput {
+    width: clamp(5.5rem, 19vw, 11.5rem);
+  }
+
+  .multiplier {
+    display: block;
+    width: 4.5rem;
+    margin-top: -3rem;
+  }
+
+  .total,
+  .exchangedValue {
+    white-space: nowrap;
+  }
+
+  .exchangedValue {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .currencyExchange {
+    padding: 1rem 0;
+  }
+
+  .currencyControls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
   }
 
   select {
-    min-height: 2.6rem;
-    padding: 0.35rem;
-    font-family: system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    font-size: 1rem;
+    padding: 0.2em 0.35em;
+    font-family: sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   }
 
-  button {
-    padding: 0.3rem 0.55rem;
-  }
-
-  .swap {
-    min-height: 2.6rem;
-    color: var(--accent);
-    font-size: 1.2rem;
-  }
-
-  button:hover,
-  select:hover {
-    border-color: var(--accent);
-  }
-
-  .manual {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: var(--muted);
-    font-size: 0.875rem;
-  }
-
-  .manualInput {
-    margin-top: 0.65rem;
+  .conversionRateInput {
+    width: 7em;
   }
 
   .rateStatus {
-    margin: 0.9rem 0 0;
-    padding-top: 0.8rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.875rem;
+    margin: 0.6rem 0 0;
   }
 
   .rateStatus:empty {
     display: none;
   }
 
-  .rate {
-    color: var(--accent);
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .rateMeta {
-    display: block;
-    margin-top: 0.25rem;
+  .rateSource {
     color: var(--muted);
-    font-size: 0.75rem;
-  }
-
-  .rateMeta a {
-    color: inherit;
-    text-underline-offset: 0.15em;
-  }
-
-  .scheduleSettings {
-    display: grid;
-    margin-top: 0.8rem;
-    gap: 0.55rem;
-  }
-
-  .scheduleRow {
-    font-size: 0.875rem;
-  }
-
-  .scheduleRow input {
-    width: 5rem;
-  }
-
-  input[type="number"] {
-    padding: 0.5rem 0.6rem;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-
-  input[type="number"]::placeholder {
-    color: var(--muted);
-  }
-
-  table {
-    flex: 1;
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: separate;
-    border-spacing: 0 0.35rem;
-    text-align: left;
-  }
-
-  thead th {
-    padding: 0 0.55rem 0.35rem;
-    color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-
-  thead th:not(:first-child) {
-    text-align: right;
-  }
-
-  tbody th,
-  tbody td {
-    padding: 0.5rem 0.55rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  tbody th {
-    font-size: 0.95rem;
-    font-weight: 650;
-  }
-
-  .periodDetail {
-    display: block;
-    color: var(--muted);
-    font-size: 0.73rem;
-    font-weight: 400;
-  }
-
-  .amountInput {
-    width: 100%;
-  }
-
-  .active th,
-  .active td {
-    border-color: transparent;
-    background: var(--active);
-  }
-
-  .active th {
-    border-radius: 0.45rem 0 0 0.45rem;
-    color: var(--accent);
-  }
-
-  .active td:last-child {
-    border-radius: 0 0.45rem 0.45rem 0;
-  }
-
-  .active .amountInput {
-    border-color: var(--accent);
-  }
-
-  .converted {
-    color: var(--accent);
-    text-align: right;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
-
-  .empty {
-    color: var(--muted);
-  }
-
-  @media (max-width: 46rem) {
-    form {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "conversion" "amounts" "schedule";
-    }
-  }
-
-  @media (max-width: 27rem) {
-    thead th,
-    tbody th,
-    tbody td {
-      padding-inline: 0.3rem;
-    }
-
-    .converted,
-    .amountInput {
-      font-size: 0.875rem;
-    }
+    font-size: 0.8rem;
+    text-underline-offset: 0.12em;
   }
 </style>
 
 <form on:submit|preventDefault>
-  <section class="panel conversion" aria-labelledby="conversion-heading">
-    <div class="conversionHeader">
-      <h2 id="conversion-heading">Currency conversion</h2>
-      <input type="checkbox" aria-labelledby="conversion-heading" bind:checked={showCurrencyConversion} />
-    </div>
-    {#if showCurrencyConversion}
-      <div class="pair">
-        <label>
-          From
-          <select bind:value={baseCurrency}>
-            {#each currencies as { code, flag }}
-              <option value={code}>{flag} {code}</option>
-            {/each}
-          </select>
-        </label>
-        <button type="button" class="swap" aria-label="Swap currencies" title="Swap currencies" on:click={swapCurrencies}>⇄</button>
-        <label>
-          To
-          <select bind:value={quoteCurrency}>
-            {#each currencies as { code, flag }}
-              <option value={code}>{flag} {code}</option>
-            {/each}
-          </select>
-        </label>
-      </div>
-      {#if baseCurrency !== quoteCurrency}
-        <label class="manual">
-          <input type="checkbox" bind:checked={useManualRate} />
-          Manual rate
-        </label>
-        {#if useManualRate}
-          <label class="manualInput">
-            {quoteCurrency} per {baseCurrency}
-            <input type="number" min="0" step="any" bind:value={manualRate} />
-          </label>
-        {/if}
-      {/if}
-      <div class="rateStatus" role="status">
-        {#if rateLoading}
-          Loading exchange rate…
-        {:else if rateFailed}
-          Could not load the exchange rate.
-          <button type="button" on:click={() => loadRate(baseCurrency, quoteCurrency)}>Retry</button>
-        {:else if isRate(conversionRate)}
-          <span class="rate">1 {baseCurrency} = {decimalFormatter.format(conversionRate)} {quoteCurrency}</span>
-          {#if rateDate}
-            <span class="rateMeta">
-              <time datetime={rateDate}>{dateFormatter.format(new Date(rateDate))}</time>
-              · <a href="https://frankfurter.dev/">Frankfurter</a>
-            </span>
-          {/if}
-        {/if}
-      </div>
-    {/if}
-  </section>
-
-  <section class="panel amounts" aria-labelledby="amounts-heading">
-    <h2 id="amounts-heading">Pay by period</h2>
-    <p class="description">Enter your pay in any row to estimate the other periods.</p>
-    <table>
+  <div class="amounts">
+    <table aria-label="Pay by period">
       <thead>
         <tr>
-          <th scope="col">Period</th>
-          <th scope="col">{showCurrencyConversion ? baseCurrency : "Amount"}</th>
+          <th aria-label="Active amount"></th>
+          <th scope="col">Amount</th>
+          <th scope="col">Description</th>
+          <th scope="col">Multiplier</th>
+          <th aria-label="Schedule total"></th>
           {#if showCurrencyConversion}
-            <th scope="col">{quoteCurrency} converted</th>
+            <th scope="col">Converted ({quoteCurrency})</th>
           {/if}
         </tr>
       </thead>
       <tbody>
         {#each ids as id, index}
-          <tr class:active={locked === id}>
-            <th scope="row">
-              {names[index]}
-              {#if id === "w" && Number.isFinite(weeklyHours)}
-                <span class="periodDetail">{weeklyHours} h/week</span>
-              {:else if id === "m" && Number.isFinite(monthlyHours)}
-                <span class="periodDetail">{monthlyHours} h/month</span>
-              {:else if id === "y" && Number.isFinite(yearlyDays)}
-                <span class="periodDetail">{yearlyDays} days/year</span>
-              {/if}
-            </th>
+          <tr>
+            <td>
+              <input type="radio" aria-label={names[index] + " selected"} checked={locked === id} disabled />
+            </td>
             <td>
               <input
                 class="amountInput"
-                aria-label={names[index] + " pay"}
+                aria-label={names[index]}
                 inputmode="decimal"
                 type="number"
                 step=".01"
@@ -562,12 +317,35 @@
                 on:input={(event) => editAmount(id, event.currentTarget.valueAsNumber)}
               />
             </td>
+            <th scope="row">{names[index]}</th>
+            <td>
+              {#if index > 0}
+                <input
+                  class="multiplier"
+                  aria-label={scheduleLabels[index - 1]}
+                  inputmode="decimal"
+                  type="number"
+                  step="any"
+                  placeholder="0"
+                  bind:value={multipliers[index - 1]}
+                />
+              {/if}
+            </td>
+            <td class="total">
+              {#if id === "w" && Number.isFinite(weeklyHours)}
+                {weeklyHours} h/week
+              {:else if id === "m" && Number.isFinite(monthlyHours)}
+                {monthlyHours} h/month
+              {:else if id === "y" && Number.isFinite(yearlyDays)}
+                {yearlyDays} days/year
+              {/if}
+            </td>
             {#if showCurrencyConversion}
-              <td class="converted">
+              <td class="exchangedValue">
                 {#if isRate(conversionRate) && Number.isFinite(values[index] * conversionRate)}
                   {currencyFormatter.format(values[index] * conversionRate)}
                 {:else}
-                  <span class="empty">—</span>
+                  —
                 {/if}
               </td>
             {/if}
@@ -575,17 +353,64 @@
         {/each}
       </tbody>
     </table>
-  </section>
+  </div>
 
-  <section class="panel schedule" aria-labelledby="schedule-heading">
-    <h2 id="schedule-heading">Work schedule</h2>
-    <div class="scheduleSettings">
-      {#each scheduleLabels as label, index}
-        <label class="scheduleRow">
-          {label}
-          <input type="number" inputmode="decimal" step="any" placeholder="0" bind:value={multipliers[index]} />
+  <div class="currencyExchange">
+    <label>
+      <input type="checkbox" bind:checked={showCurrencyConversion} />
+      Currency conversion
+    </label>
+    {#if showCurrencyConversion}
+      <div class="currencyControls">
+        <label>
+          From
+          <select bind:value={baseCurrency}>
+            {#each currencies as { code, flag }}
+              <option value={code}>{flag} {code}</option>
+            {/each}
+          </select>
         </label>
-      {/each}
-    </div>
-  </section>
+        <label>
+          To
+          <select bind:value={quoteCurrency}>
+            {#each currencies as { code, flag }}
+              <option value={code}>{flag} {code}</option>
+            {/each}
+          </select>
+        </label>
+        {#if baseCurrency !== quoteCurrency}
+          <label>
+            <input type="checkbox" bind:checked={useManualRate} />
+            Manual rate
+          </label>
+          {#if useManualRate}
+            <label>
+              {quoteCurrency} per {baseCurrency}
+              <input
+                class="conversionRateInput"
+                type="number"
+                min="0"
+                step="any"
+                bind:value={manualRate}
+              />
+            </label>
+          {/if}
+        {/if}
+      </div>
+      <div class="rateStatus" role="status">
+        {#if rateLoading}
+          Loading exchange rate…
+        {:else if rateFailed}
+          Could not load the exchange rate.
+          <button type="button" on:click={() => loadRate(baseCurrency, quoteCurrency)}>Retry</button>
+        {:else if isRate(conversionRate)}
+          1 {baseCurrency} = {decimalFormatter.format(conversionRate)} {quoteCurrency}
+          {#if rateDate}
+            · <time datetime={rateDate}>{dateFormatter.format(new Date(rateDate))}</time>
+            · <a class="rateSource" href="https://frankfurter.dev/">Frankfurter</a>
+          {/if}
+        {/if}
+      </div>
+    {/if}
+  </div>
 </form>

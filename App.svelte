@@ -15,14 +15,15 @@
 <style>
   :global(html) {
     color-scheme: light dark;
-    --page: light-dark(#efefef, #151921);
-    --surface: light-dark(#f8f8f8, #202630);
-    --field: light-dark(#fff, #191f29);
-    --line: light-dark(#c1c5cb, #4a5668);
-    --text: light-dark(#333, #e1e6ed);
-    --muted: light-dark(#626974, #a4afbf);
-    --primary: light-dark(#253854, #d8e6ff);
-    --link: light-dark(#a03737, #ffa3a3);
+    --page: light-dark(#efefef, #211c18);
+    --surface: light-dark(#f8f8f8, #312923);
+    --field: light-dark(#fff, #27201b);
+    --line: light-dark(#c1c5cb, #766353);
+    --text: light-dark(#333, #f5eadc);
+    --muted: light-dark(#626974, #c0ad9c);
+    --primary: light-dark(#253854, #f7ddb3);
+    --link: light-dark(#a03737, #ffab79);
+    accent-color: light-dark(#0067c0, #ffd866);
     font-family: sans-serif;
   }
 
@@ -93,10 +94,14 @@
     text-underline-offset: 0.15em;
   }
 
-  header img {
+  header a::before {
+    content: "";
+    display: inline-block;
     width: 1em;
     height: 1em;
     vertical-align: -0.15em;
+    background: currentColor;
+    mask: url("/github.svg") center / contain no-repeat;
   }
 
   .theme {
@@ -121,7 +126,6 @@
     <h1>Wage ⇌ Income ⇌ Salary Calculator</h1>
     <p>For rough estimations &ndash; expect floating-point errors</p>
     <a href="https://github.com/Tymek/wis">
-      <img src="./github.svg" alt="" />
       github.com/Tymek/wis
     </a>
   </header>

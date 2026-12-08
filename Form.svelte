@@ -255,6 +255,7 @@
 
   table {
     margin: 0 auto;
+    border-spacing: 2px 0;
     text-align: left;
   }
 
@@ -266,6 +267,11 @@
 
   tbody th {
     font-weight: normal;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    height: 2.5rem;
   }
 
   input[type="number"],
@@ -289,7 +295,17 @@
   }
 
   .multiplier {
+    /* Each multiplier connects this row to the row above. */
+    position: absolute;
+    top: 0;
+    left: 50%;
     width: 4.5rem;
+    transform: translate(-50%, -50%);
+  }
+
+  .multiplierColumn {
+    position: relative;
+    min-width: 5.5rem;
   }
 
   .multiplierColumn,

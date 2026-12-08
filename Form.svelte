@@ -7,7 +7,7 @@
   const names = ["hourly wage", "daily income", "weekly salary", "monthly salary", "income per year"];
   const scheduleLabels = ["Hours per day", "Days per week", "Weeks per month", "Months per year"];
 
-  const currencies = [
+  const fiatCurrencies = [
     { code: "AUD", flag: "🇦🇺" },
     { code: "CAD", flag: "🇨🇦" },
     { code: "CHF", flag: "🇨🇭" },
@@ -24,6 +24,17 @@
     { code: "PLN", flag: "🇵🇱" },
     { code: "SEK", flag: "🇸🇪" },
     { code: "USD", flag: "🇺🇸" },
+  ];
+
+  const cryptoCurrencies = [
+    { code: "BTC", flag: "🪙" },
+    { code: "ETH", flag: "💎" },
+    { code: "SOL", flag: "☀️" },
+  ];
+
+  const currencyGroups = [
+    { label: "Currencies", options: fiatCurrencies },
+    { label: "Crypto", options: cryptoCurrencies },
   ];
 
   const params = new URLSearchParams(window.location.search);
@@ -54,6 +65,15 @@
   const decimalFormatter = new Intl.NumberFormat(undefined, {
     maximumFractionDigits: 12,
   });
+  const manualFormatter = new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 12,
+  });
+  const preciseAmountFormatter = new Intl.NumberFormat("en-US", {
+    useGrouping: false,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 8,
+  });
   const dateFormatter = new Intl.DateTimeFormat(undefined, {
     day: "numeric",
     month: "short",
@@ -63,9 +83,15 @@
 
   const isRate = (rate) => Number.isFinite(rate) && rate > 0;
 
+  function isCrypto(code) {
+    return cryptoCurrencies.some((currency) => currency.code === code);
+  }
+
   function readCurrency(value) {
     const code = typeof value === "string" ? value.toUpperCase() : undefined;
-    return currencies.some((currency) => currency.code === code) ? code : undefined;
+    return isCrypto(code) || fiatCurrencies.some((currency) => currency.code === code)
+      ? code
+      : undefined;
   }
 
   function readSavedPair() {
@@ -80,13 +106,46 @@
     if (from === currentPair.from && to === currentPair.to) return;
 
     currentPair = { from, to };
-    manualRate = undefined;
 
     try {
       window.localStorage.setItem(currencyStorageKey, JSON.stringify(currentPair));
     } catch {
       // The form still works when local storage is unavailable.
     }
+  }
+
+  async function fetchRate(base, quote, signal) {
+    const invert = !isCrypto(base) && isCrypto(quote);
+    if (isCrypto(base) || invert) {
+      const source = invert ? quote : base;
+      const target = invert ? base : quote;
+      const response = await fetch(
+        `https://api.coinbase.com/v2/exchange-rates?currency=${source}`,
+        { signal }
+      );
+      if (!response.ok) throw new Error("Could not load the crypto exchange rate");
+
+      const { data } = await response.json();
+      const rate = Number(data?.rates?.[target]);
+      if (data?.currency !== source || !isRate(rate)) {
+        throw new Error("Invalid crypto exchange rate");
+      }
+
+      return { rate: invert ? 1 / rate : rate };
+    }
+
+    const response = await fetch(
+      `https://api.frankfurter.dev/v2/rate/${base}/${quote}`,
+      { signal }
+    );
+    if (!response.ok) throw new Error("Could not load the exchange rate");
+
+    const { rate, date } = await response.json();
+    if (typeof date !== "string" || !Number.isFinite(Date.parse(date))) {
+      throw new Error("Invalid exchange rate date");
+    }
+
+    return { rate, date };
   }
 
   async function loadRate(base, quote) {
@@ -97,17 +156,8 @@
     const timeout = setTimeout(() => request.abort(), 10000);
 
     try {
-      const response = await fetch(
-        `https://api.frankfurter.dev/v2/rate/${base}/${quote}`,
-        { signal: request.signal }
-      );
-      if (!response.ok) throw new Error("Could not load the exchange rate");
-
-      const { rate, date } = await response.json();
-      const publishedOn = new Date(date);
-      if (!isRate(rate) || typeof date !== "string" || !Number.isFinite(+publishedOn)) {
-        throw new Error("Invalid exchange rate");
-      }
+      const { rate, date } = await fetchRate(base, quote, request.signal);
+      if (!isRate(rate)) throw new Error("Invalid exchange rate");
 
       if (rateRequest === request) {
         publishedRate = rate;
@@ -152,12 +202,15 @@
     manual: useManualRate ? "1" : "0",
     rate: manualRate,
   });
-  $: conversionRate = baseCurrency === quoteCurrency
-    ? 1
-    : useManualRate ? manualRate : publishedRate;
+  $: conversionRate = useManualRate
+    ? manualRate
+    : baseCurrency === quoteCurrency ? 1 : publishedRate;
+  $: preciseAmounts = useManualRate || isCrypto(baseCurrency);
+  $: cryptoPair = isCrypto(baseCurrency) || isCrypto(quoteCurrency);
   $: currencyFormatter = new Intl.NumberFormat(undefined, {
     style: "currency",
     currency: quoteCurrency,
+    maximumFractionDigits: isCrypto(quoteCurrency) ? 8 : undefined,
   });
 
   $: lockedIndex = ids.findIndex((id) => id === locked);
@@ -187,6 +240,11 @@
   function editAmount(id, amount) {
     locked = id;
     value = Number.isFinite(amount) ? amount : undefined;
+  }
+
+  function displayAmount(amount, precise) {
+    if (!Number.isFinite(amount)) return "";
+    return precise ? preciseAmountFormatter.format(amount) : amount.toFixed(2);
   }
 </script>
 
@@ -296,7 +354,9 @@
           <th scope="col" class="multiplierColumn">Multiplier</th>
           <th aria-label="Schedule total"></th>
           {#if showCurrencyConversion}
-            <th scope="col" class="exchangedValue">Converted ({quoteCurrency})</th>
+            <th scope="col" class="exchangedValue">
+              Converted{useManualRate ? "" : ` (${quoteCurrency})`}
+            </th>
           {/if}
         </tr>
       </thead>
@@ -312,11 +372,9 @@
                 aria-label={names[index]}
                 inputmode="decimal"
                 type="number"
-                step=".01"
+                step={preciseAmounts ? "any" : ".01"}
                 placeholder="0.00"
-                value={locked === id
-                  ? value
-                  : Number.isFinite(values[index]) ? values[index].toFixed(2) : ""}
+                value={locked === id ? value : displayAmount(values[index], preciseAmounts)}
                 on:input={(event) => editAmount(id, event.currentTarget.valueAsNumber)}
               />
             </td>
@@ -346,7 +404,7 @@
             {#if showCurrencyConversion}
               <td class="exchangedValue">
                 {#if isRate(conversionRate) && Number.isFinite(values[index] * conversionRate)}
-                  {currencyFormatter.format(values[index] * conversionRate)}
+                  {(useManualRate ? manualFormatter : currencyFormatter).format(values[index] * conversionRate)}
                 {:else}
                   —
                 {/if}
@@ -365,55 +423,67 @@
     </label>
     {#if showCurrencyConversion}
       <div class="currencyControls">
-        <label>
-          From
-          <select bind:value={baseCurrency}>
-            {#each currencies as { code, flag }}
-              <option value={code}>{flag} {code}</option>
-            {/each}
-          </select>
-        </label>
-        <label>
-          To
-          <select bind:value={quoteCurrency}>
-            {#each currencies as { code, flag }}
-              <option value={code}>{flag} {code}</option>
-            {/each}
-          </select>
-        </label>
-        {#if baseCurrency !== quoteCurrency}
+        {#if !useManualRate}
           <label>
-            <input type="checkbox" bind:checked={useManualRate} />
-            Manual rate
+            From
+            <select bind:value={baseCurrency}>
+              {#each currencyGroups as { label, options }}
+                <optgroup {label}>
+                  {#each options as { code, flag }}
+                    <option value={code}>{flag} {code}</option>
+                  {/each}
+                </optgroup>
+              {/each}
+            </select>
           </label>
-          {#if useManualRate}
-            <label>
-              {quoteCurrency} per {baseCurrency}
-              <input
-                class="conversionRateInput"
-                type="number"
-                min="0"
-                step="any"
-                bind:value={manualRate}
-              />
-            </label>
-          {/if}
+          <label>
+            To
+            <select bind:value={quoteCurrency}>
+              {#each currencyGroups as { label, options }}
+                <optgroup {label}>
+                  {#each options as { code, flag }}
+                    <option value={code}>{flag} {code}</option>
+                  {/each}
+                </optgroup>
+              {/each}
+            </select>
+          </label>
+        {/if}
+        <label>
+          <input type="checkbox" bind:checked={useManualRate} />
+          Manual rate
+        </label>
+        {#if useManualRate}
+          <label>
+            Multiply by
+            <input
+              class="conversionRateInput"
+              type="number"
+              min="0"
+              step="any"
+              bind:value={manualRate}
+            />
+          </label>
         {/if}
       </div>
-      <div class="rateStatus" role="status">
-        {#if rateLoading}
-          Loading exchange rate…
-        {:else if rateFailed}
-          Could not load the exchange rate.
-          <button type="button" on:click={() => loadRate(baseCurrency, quoteCurrency)}>Retry</button>
-        {:else if isRate(conversionRate)}
-          1 {baseCurrency} = {decimalFormatter.format(conversionRate)} {quoteCurrency}
-          {#if rateDate}
-            · <time datetime={rateDate}>{dateFormatter.format(new Date(rateDate))}</time>
-            · <a class="rateSource" href="https://frankfurter.dev/">Frankfurter</a>
+      {#if !useManualRate}
+        <div class="rateStatus" role="status">
+          {#if rateLoading}
+            Loading exchange rate…
+          {:else if rateFailed}
+            Could not load the exchange rate.
+            <button type="button" on:click={() => loadRate(baseCurrency, quoteCurrency)}>Retry</button>
+          {:else if isRate(conversionRate)}
+            1 {baseCurrency} = {decimalFormatter.format(conversionRate)} {quoteCurrency}
+            {#if rateDate}
+              · <time datetime={rateDate}>{dateFormatter.format(new Date(rateDate))}</time>
+              · <a class="rateSource" href="https://frankfurter.dev/">Frankfurter</a>
+            {:else if cryptoPair && baseCurrency !== quoteCurrency}
+              · <a class="rateSource" href="https://www.coinbase.com/">Coinbase</a>
+            {/if}
           {/if}
-        {/if}
-      </div>
+        </div>
+      {/if}
     {/if}
   </div>
 </form>

@@ -1,8 +1,9 @@
 # Wage & salary calculator
 
 Compare hourly, daily, weekly, monthly and yearly pay using your own work
-schedule. Currency conversion uses the latest published Frankfurter reference
-rate for the selected pair. You can also enter a rate manually.
+schedule. Fiat pairs use the latest published Frankfurter reference rate.
+Pairs involving BTC, ETH, or SOL use Coinbase rates. Manual mode accepts a
+multiplier and shows results without currency symbols.
 
 ## Run locally
 
@@ -26,7 +27,7 @@ http://localhost:5000/?period=m&amount=3200&multipliers=8,5,4,12&convert=1&from=
 
 Periods are `h`, `d`, `w`, `m`, and `y`. Multipliers follow the order of the
 Multiplier column. Leave an entry empty to clear its field. Use `convert=0` to hide
-currency conversion or `manual=0` to use the latest published rate. The available
+currency conversion or `manual=0` to use the provider's rate. The available
 themes are `system`, `light`, and `dark`. Currency codes in a link take precedence
 over the pair saved in the browser. The default pair is USD to EUR.
 

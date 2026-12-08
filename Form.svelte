@@ -2,6 +2,8 @@
   import { onDestroy } from "svelte";
   import { readNumber, replaceQuery } from "./url-state";
 
+  export let rateSource;
+
   const ids = ["h", "d", "w", "m", "y"];
 
   const names = ["hourly wage", "daily income", "weekly salary", "monthly salary", "income per year"];
@@ -131,7 +133,10 @@
         throw new Error("Invalid crypto exchange rate");
       }
 
-      return { rate: invert ? 1 / rate : rate };
+      return {
+        rate: invert ? 1 / rate : rate,
+        source: { name: "Coinbase", url: "https://www.coinbase.com/" },
+      };
     }
 
     const response = await fetch(
@@ -145,7 +150,11 @@
       throw new Error("Invalid exchange rate date");
     }
 
-    return { rate, date };
+    return {
+      rate,
+      date,
+      source: { name: "Frankfurter", url: "https://frankfurter.dev/" },
+    };
   }
 
   async function loadRate(base, quote) {
@@ -156,12 +165,13 @@
     const timeout = setTimeout(() => request.abort(), 10000);
 
     try {
-      const { rate, date } = await fetchRate(base, quote, request.signal);
+      const { rate, date, source } = await fetchRate(base, quote, request.signal);
       if (!isRate(rate)) throw new Error("Invalid exchange rate");
 
       if (rateRequest === request) {
         publishedRate = rate;
         rateDate = date;
+        rateSource = source;
       }
     } catch {
       if (rateRequest === request) rateFailed = true;
@@ -179,6 +189,7 @@
     rateRequest = undefined;
     publishedRate = undefined;
     rateDate = undefined;
+    rateSource = undefined;
     rateLoading = false;
     rateFailed = false;
 
@@ -206,7 +217,6 @@
     ? manualRate
     : baseCurrency === quoteCurrency ? 1 : publishedRate;
   $: preciseAmounts = useManualRate || isCrypto(baseCurrency);
-  $: cryptoPair = isCrypto(baseCurrency) || isCrypto(quoteCurrency);
   $: currencyFormatter = new Intl.NumberFormat(undefined, {
     style: "currency",
     currency: quoteCurrency,
@@ -322,6 +332,10 @@
     font-variant-numeric: tabular-nums;
   }
 
+  td.exchangedValue {
+    text-align: right;
+  }
+
   .currencyExchange {
     padding: 1rem 0;
   }
@@ -352,11 +366,6 @@
     display: none;
   }
 
-  .rateSource {
-    color: var(--muted);
-    font-size: 0.8rem;
-    text-underline-offset: 0.12em;
-  }
 </style>
 
 <form on:submit|preventDefault>
@@ -493,9 +502,6 @@
             1 {baseCurrency} = {decimalFormatter.format(conversionRate)} {quoteCurrency}
             {#if rateDate}
               · <time datetime={rateDate}>{dateFormatter.format(new Date(rateDate))}</time>
-              · <a class="rateSource" href="https://frankfurter.dev/">Frankfurter</a>
-            {:else if cryptoPair && baseCurrency !== quoteCurrency}
-              · <a class="rateSource" href="https://www.coinbase.com/">Coinbase</a>
             {/if}
           {/if}
         </div>

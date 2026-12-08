@@ -5,6 +5,7 @@
   const themes = ["system", "light", "dark"];
   const requestedTheme = new URLSearchParams(window.location.search).get("theme");
   let theme = themes.includes(requestedTheme) ? requestedTheme : "system";
+  let rateSource;
 
   $: {
     document.documentElement.dataset.theme = theme;
@@ -65,7 +66,7 @@
     outline-offset: 2px;
   }
 
-  main {
+  .calculator {
     padding: 1rem;
     border: 1px solid var(--line);
     border-radius: 0.35rem;
@@ -89,16 +90,39 @@
     color: var(--muted);
   }
 
-  header a {
-    color: var(--link);
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+    padding-inline: 0.15rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .footerLinks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.8rem;
+  }
+
+  footer a {
+    color: inherit;
     text-underline-offset: 0.15em;
   }
 
-  header a::before {
+  .repository {
+    color: var(--link);
+  }
+
+  .repository::before {
     content: "";
     display: inline-block;
     width: 1em;
     height: 1em;
+    margin-inline-end: 0.3em;
     vertical-align: -0.15em;
     background: currentColor;
     mask: url("/github.svg") center / contain no-repeat;
@@ -107,9 +131,7 @@
   .theme {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    color: var(--muted);
-    font-size: 0.875rem;
+    gap: 0.35rem;
   }
 
   .theme select {
@@ -117,22 +139,26 @@
     border-radius: 0.25rem;
     background: var(--field);
     color: var(--text);
-    padding: 0.35rem 0.45rem;
+    padding: 0.15rem 0.25rem;
   }
 </style>
 
 <main>
-  <header>
-    <h1>Wage ⇌ Income ⇌ Salary Calculator</h1>
-    <p>For rough estimations &ndash; expect floating-point errors</p>
-    <a href="https://github.com/Tymek/wis">
-      github.com/Tymek/wis
-    </a>
-  </header>
-
-  <Form />
+  <div class="calculator">
+    <header>
+      <h1>Wage ⇌ Income ⇌ Salary Calculator</h1>
+      <p>For rough estimations &ndash; expect floating-point errors</p>
+    </header>
+    <Form bind:rateSource />
+  </div>
 
   <footer>
+    <div class="footerLinks">
+      <a class="repository" href="https://github.com/Tymek/wis">github.com/Tymek/wis</a>
+      {#if rateSource}
+        <a href={rateSource.url}>{rateSource.name}</a>
+      {/if}
+    </div>
     <label class="theme">
       Theme
       <select bind:value={theme}>
